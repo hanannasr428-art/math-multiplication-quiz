@@ -1,0 +1,397 @@
+
+<div id="fraction-quiz" dir="rtl">
+<style>
+#fraction-quiz {
+  font-family: Arial, sans-serif;
+  color: #30264b;
+  line-height: 1.8;
+  max-width: 900px;
+  margin: auto;
+}
+#fraction-quiz * { box-sizing: border-box; }
+#fraction-quiz .quiz-head {
+  background: #f3efff;
+  border: 1px solid #ded3ff;
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+  margin-bottom: 18px;
+}
+#fraction-quiz h2 { color: #5633a5; margin: 0 0 6px; }
+#fraction-quiz .axis {
+  background: #eee8ff;
+  color: #5937a4;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 800;
+  margin: 22px 0 12px;
+}
+#fraction-quiz .question {
+  border: 1px solid #e4def1;
+  border-radius: 12px;
+  padding: 15px;
+  margin: 12px 0;
+  background: #fff;
+}
+#fraction-quiz .q-title { font-weight: 800; margin-bottom: 12px; }
+#fraction-quiz .visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 12px auto;
+  min-height: 55px;
+  font-size: 22px;
+}
+#fraction-quiz .fraction {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  direction: ltr;
+  unicode-bidi: isolate;
+  min-width: 32px;
+  line-height: 1.25;
+  font-size: 21px;
+  font-weight: 800;
+  margin: 0 4px;
+}
+#fraction-quiz .fraction .top {
+  border-bottom: 2px solid #5633a5;
+  padding: 0 7px 3px;
+}
+#fraction-quiz .fraction .bottom { padding: 3px 7px 0; }
+#fraction-quiz .mathline {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-weight: 800;
+  margin: 0 5px;
+}
+#fraction-quiz .options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+#fraction-quiz .option {
+  border: 1px solid #ded7ec;
+  border-radius: 9px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 48px;
+  background: #faf9fd;
+}
+#fraction-quiz .option:hover { background: #f0ebff; }
+#fraction-quiz .option input { accent-color: #6541ad; }
+#fraction-quiz .letter {
+  color: #603ca8;
+  font-weight: 900;
+  min-width: 22px;
+}
+#fraction-quiz .option.correct {
+  background: #e8f6ed;
+  border-color: #4caa70;
+}
+#fraction-quiz .option.wrong {
+  background: #fff0f0;
+  border-color: #d66b6b;
+}
+#fraction-quiz .circle {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: conic-gradient(#7048b7 0 75%, #eee8f8 75% 100%);
+  border: 2px solid #7048b7;
+}
+#fraction-quiz .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 22px 0;
+}
+#fraction-quiz button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 22px;
+  font-weight: 800;
+  cursor: pointer;
+  font-size: 15px;
+}
+#fraction-quiz .submit { background: #603ca8; color: white; }
+#fraction-quiz .retry { background: #eee8ff; color: #5633a5; }
+#fraction-quiz .result {
+  text-align: center;
+  font-weight: 800;
+  font-size: 19px;
+  padding: 14px;
+  background: #f3efff;
+  border-radius: 10px;
+  margin: 15px 0;
+}
+@media(max-width:520px) {
+  #fraction-quiz .options { gap: 7px; }
+  #fraction-quiz .option { padding: 8px 6px; font-size: 14px; }
+}
+</style>
+
+<div class="quiz-head">
+  <h2>اختبار قصير في الرياضيات</h2>
+  <div><strong>الكسور والكسور المتكافئة – الصف الرابع</strong></div>
+  <p>عزيزي الطالب: اختر الإجابة الصحيحة مما بين الخيارات. اقرأ كل سؤال بعناية.</p>
+</div>
+
+<div id="questions"></div>
+
+<div class="actions">
+  <button class="submit" onclick="gradeQuiz()">تصحيح الإجابات</button>
+  <button class="retry" onclick="restartQuiz()">إعادة المحاولة</button>
+</div>
+<div id="result" class="result" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+const root = document.getElementById("fraction-quiz");
+const host = root.querySelector("#questions");
+const result = root.querySelector("#result");
+
+function frac(a,b){
+  return `<span class="fraction"><span class="top">${a}</span><span class="bottom">${b}</span></span>`;
+}
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+const questions = [
+{
+ axis:1,
+ title:"١. الكسر الآتي يُقرأ:",
+ visual:frac("٣","٥"),
+ options:[
+  ["a","ثلاثة أنصاف"],
+  ["b","خمسة أرباع"],
+  ["c","ثلاثة أخماس"],
+  ["d","خمسة أثلاث"]
+ ],
+ answer:"c"
+},
+{
+ axis:1,
+ title:"٢. الكسر الذي بسطه ٧ ومقامه ٩ هو:",
+ options:[
+  ["a",frac("٧","٩")],
+  ["b",frac("٧","٧")],
+  ["c",frac("٩","٧")],
+  ["d",frac("٩","٩")]
+ ],
+ answer:"a"
+},
+{
+ axis:1,
+ title:"٣. في الكسر الآتي، أي العبارات صحيحة؟",
+ visual:frac("٤","٦"),
+ options:[
+  ["a","البسط ٤ والمقام ٦"],
+  ["b","البسط ٤ والمقام ٤"],
+  ["c","البسط ٦ والمقام ٦"],
+  ["d","البسط ٦ والمقام ٤"]
+ ],
+ answer:"a"
+},
+{
+ axis:1,
+ title:"٤. الكسر الذي يعبر عن الجزء المظلل فيما يلي هو:",
+ visual:`<div class="circle" role="img" aria-label="دائرة مقسمة إلى أربعة أجزاء متساوية، ثلاثة منها مظللة"></div>`,
+ options:[
+  ["a",frac("٤","٣")],
+  ["b",frac("٣","٤")],
+  ["c",frac("٢","٤")],
+  ["d",frac("١","٤")]
+ ],
+ answer:"b"
+},
+{
+ axis:2,
+ title:"٥. نحصل على كسر مكافئ لكسر معطى باستخدام العمليات الحسابية الآتية:",
+ options:[
+  ["a","الجمع والطرح"],
+  ["b","الضرب والقسمة"],
+  ["c","الضرب فقط"],
+  ["d","القسمة فقط"]
+ ],
+ answer:"b"
+},
+{
+ axis:2,
+ title:"٦. الكسر المكافئ للكسر الآتي هو:",
+ visual:frac("٤","٥"),
+ options:[
+  ["a",`${frac("٤ × ٧","٥ × ٣")}`],
+  ["b",`${frac("٤ + ٧","٥ + ٧")}`],
+  ["c",`${frac("٤ × ٧","٥ × ٧")}`],
+  ["d",`${frac("٤ × ٣","٥ × ٧")}`]
+ ],
+ answer:"c"
+},
+{
+ axis:2,
+ title:"٧. الكسر المكافئ للكسر الآتي هو:",
+ visual:frac("١٢","١٨"),
+ options:[
+  ["a",frac("١٢ ÷ ٣","١٨ ÷ ٣")],
+  ["b",frac("١٢ ÷ ٦","١٨ ÷ ٦")],
+  ["c","أ وب معًا"],
+  ["d",frac("١٢ ÷ ٣","١٨ ÷ ٦")]
+ ],
+ answer:"c"
+},
+{
+ axis:2,
+ title:`٨. الكسر المكافئ للكسر الآتي (بضرب البسط والمقام في ٢) هو:`,
+ visual:frac("٢","٣"),
+ options:[
+  ["a",frac("٢","٦")],
+  ["b",frac("٣","٦")],
+  ["c",frac("٤","٦")],
+  ["d",frac("٤","٣")]
+ ],
+ answer:"c"
+},
+{
+ axis:2,
+ title:`٩. الكسر المكافئ للكسر الآتي (بقسمة البسط والمقام على ٤) هو:`,
+ visual:frac("١٦","٢٠"),
+ options:[
+  ["a",frac("٤","١٠")],
+  ["b",frac("١٢","١٦")],
+  ["c",frac("٤","٥")],
+  ["d",frac("٨","١٠")]
+ ],
+ answer:"c"
+},
+{
+ axis:3,
+ title:"١٠. ما إشارة المقارنة المناسبة لتصبح العبارة صحيحة؟",
+ visual:`${frac("٣","٧")} <span class="mathline">□</span> ${frac("٥","٧")}`,
+ options:[
+  ["a","أكبر من ( > )"],
+  ["b","يساوي ( = )"],
+  ["c","أصغر من ( < )"],
+  ["d","لا يمكن المقارنة"]
+ ],
+ answer:"c"
+},
+{
+ axis:3,
+ title:"١١. ما إشارة المقارنة المناسبة لتصبح العبارة صحيحة؟",
+ visual:`${frac("٢","٣")} <span class="mathline">□</span> ${frac("٢","٥")}`,
+ options:[
+  ["a","لا يمكن المقارنة"],
+  ["b","أصغر من ( < )"],
+  ["c","أكبر من ( > )"],
+  ["d","يساوي ( = )"]
+ ],
+ answer:"c"
+},
+{
+ axis:3,
+ title:"١٢. ما إشارة المقارنة المناسبة لتصبح العبارة صحيحة؟",
+ visual:`${frac("١","٥")} <span class="mathline">□</span> ${frac("٢","١٠")}`,
+ options:[
+  ["a","أصغر من ( < )"],
+  ["b","لا يمكن المقارنة"],
+  ["c","أكبر من ( > )"],
+  ["d","يساوي ( = )"]
+ ],
+ answer:"d"
+}
+];
+
+const axisNames = {
+ 1:"أولًا: الكسور العادية",
+ 2:"ثانيًا: الكسور المتكافئة",
+ 3:"ثالثًا: مقارنة الكسور العادية"
+};
+const letters = ["أ","ب","ج","د"];
+let attempt = [];
+
+function render(){
+ host.innerHTML="";
+ attempt = questions.map(q=>({
+   ...q,
+   shuffled:shuffle(q.options)
+ }));
+ let currentAxis=0;
+
+ attempt.forEach((q,index)=>{
+   if(q.axis!==currentAxis){
+     currentAxis=q.axis;
+     const axis=document.createElement("div");
+     axis.className="axis";
+     axis.textContent=axisNames[currentAxis];
+     host.appendChild(axis);
+   }
+   const card=document.createElement("section");
+   card.className="question";
+   const title=document.createElement("div");
+   title.className="q-title";
+   title.textContent=q.title;
+   card.appendChild(title);
+
+   if(q.visual){
+     const visual=document.createElement("div");
+     visual.className="visual";
+     visual.innerHTML=q.visual;
+     card.appendChild(visual);
+   }
+
+   const options=document.createElement("div");
+   options.className="options";
+
+   q.shuffled.forEach((opt,i)=>{
+     const label=document.createElement("label");
+     label.className="option";
+     label.innerHTML=`
+       <input type="radio" name="q${index}" value="${opt[0]}">
+       <span class="letter">${letters[i]}.</span>
+       <span>${opt[1]}</span>
+     `;
+     options.appendChild(label);
+   });
+   card.appendChild(options);
+   host.appendChild(card);
+ });
+ result.textContent="";
+}
+window.gradeQuiz=function(){
+ let score=0;
+ let unanswered=0;
+
+ attempt.forEach((q,index)=>{
+   const card=host.querySelectorAll(".question")[index];
+   const selected=card.querySelector(`input[name="q${index}"]:checked`);
+   if(!selected) unanswered++;
+   if(selected && selected.value===q.answer) score++;
+
+   card.querySelectorAll(".option").forEach(label=>{
+     const input=label.querySelector("input");
+     if(input.value===q.answer) label.classList.add("correct");
+     else if(input.checked) label.classList.add("wrong");
+     input.disabled=true;
+   });
+ });
+ result.textContent=`نتيجتك: ${score} من ${questions.length} — الإجابات غير المجابة: ${unanswered}`;
+};
+window.restartQuiz=function(){ render(); };
+render();
+})();
+</script>
