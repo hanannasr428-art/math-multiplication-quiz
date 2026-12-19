@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>تحدي أبطال الكسور العادية</title>
+<style>
+  :root {
+    --bg: #f0f6ff;
+    --card: #ffffff;
+    --primary: #1558a6;
+    --primary-dark: #0e3d75;
+    --blue: #1e88e5;       /* الكسر الأول */
+    --red: #e53935;        /* الكسر الثاني */
+    --purple: #8e24aa;     /* الكسر الثالث عند الحاجة */
+    --green: #2e7d32;      /* الناتج / صحيح */
+    --green-light: #e8f5e9;
+    --removed-bg: #ffe4e6; /* الأجزاء التي أُزيلت في الطرح */
+    --removed-stroke: #e11d48;
+    --empty: #f1f5f9;      /* غير مظلل */
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --gold: #f59e0b;
+    --gold-bg: #fff8e1;
+    --shadow: 0 6px 20px rgba(21, 88, 166, 0.08);
+    --radius: 18px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    direction: rtl;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 12px 12px 40px;
+  }
+
+  /* الشريط العلوي */
+  .topbar {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 10px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    border: 1px solid #dbeafe;
+  }
+
+  .stats-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+  .badge-score { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .badge-ok { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+  .badge-no { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+  .progress-wrap {
+    width: 100%;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #1e88e5, #2e7d32);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  /* البطاقات والشاشات */
+  .screen { display: none; animation: fadeIn 0.25s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid #dbeafe;
+    margin-bottom: 16px;
+  }
+
+  h1, h2, h3 {
+    margin: 0 0 10px;
+    color: var(--primary);
+    text-align: center;
+  }
+  h1 { font-size: 1.9rem; line-height: 1.3; }
+  h2 { font-size: 1.45rem; }
+  h3 { font-size: 1.15rem; }
+
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+
+  /* شاشة الترحيب */
+  .hero {
+    text-align: center;
+    padding: 28px 16px;
+  }
+  .hero-svg {
+    max-width: 260px;
+    width: 100%;
+    margin: 14px auto 20px;
+    display: block;
+  }
+
+  /* الكسور العمودية (بدون شرطة مائلة نهائيًا) */
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    line-height: 1.1;
+    margin: 0 4px;
+    font-weight: 800;
+    font-size: 1.45rem;
+    min-width: 28px;
+  }
+  .frac .num {
+    padding: 0 6px 3px;
+    border-bottom: 3px solid var(--text);
+    width: 100%;
+    text-align: center;
+  }
+  .frac .den {
+    padding: 3px 6px 0;
+    width: 100%;
+    text-align: center;
+  }
+  .frac.blue .num, .frac.blue .den { color: var(--blue); border-color: var(--blue); }
+  .frac.red .num, .frac.red .den { color: var(--red); border-color: var(--red); }
+  .frac.purple .num, .frac.purple .den { color: var(--purple); border-color: var(--purple); }
+  .frac.green .num, .frac.green .den { color: var(--green); border-color: var(--green); }
+  .frac.sm { font-size: 1.15rem; min-width: 22px; }
+  .frac.sm .num { border-bottom-width: 2.5px; }
+
+  .equation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #f8fafc;
+    border: 2px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 14px 10px;
+    margin: 14px 0;
+    font-size: 1.6rem;
+    font-weight: 800;
+    direction: rtl;
+  }
+  .op { color: var(--primary); font-size: 1.8rem; }
+  .whole-num { font-size: 1.9rem; color: var(--blue); font-weight: 900; padding: 0 4px; }
+  .q-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+    background: #fff8e1;
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    color: #b45309;
+    font-size: 1.5rem;
+  }
+
+  /* دليل الألوان */
+  .legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 10px 0 14px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f8fafc;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+  }
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    display: inline-block;
+    border: 1px solid rgba(0,0,0,0.2);
+  }
+
+  /* المجموعات */
+  .groups-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  @media (min-width: 640px) {
+    .groups-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .group-card {
+    background: #f8fafc;
+    border: 2px solid #dbeafe;
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .group-card.done {
+    background: #f0fdf4;
+    border-color: #86efac;
+  }
+  .group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .group-num {
+    background: var(--primary);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+  .group-card.done .group-num { background: var(--green); }
+  .group-title { font-size: 1.15rem; font-weight: 800; color: var(--primary-dark); }
+  .group-desc { font-size: 0.92rem; color: var(--muted); }
+
+  /* الإرشادات */
+  .instruction {
+    background: #eff6ff;
+    border-right: 5px solid var(--primary);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin: 10px 0 14px;
+  }
+
+  /* منطقة الأشكال التفاعلية */
+  .shapes-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 14px 8px;
+    background: #fcfdff;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    margin: 12px 0;
+  }
+  .shape-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    background: #fff;
+    border-radius: 14px;
+    border: 1.5px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+  .shape-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .shape-counter {
+    font-size: 0.9rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: var(--text);
+  }
+  .shape-svg {
+    display: block;
+    user-select: none;
+    touch-action: manipulation;
+    max-width: 100%;
+    height: auto;
+  }
+  .part {
+    cursor: pointer;
+    stroke: #1e293b;
+    stroke-width: 2;
+    transition: fill 0.18s ease, opacity 0.18s ease, stroke 0.18s ease;
+  }
+  .part.readonly { cursor: default; }
+  .part:not(.readonly):hover { opacity: 0.85; }
+  .part.removed {
+    fill: var(--removed-bg) !important;
+    stroke: var(--removed-stroke) !important;
+    stroke-dasharray: 5, 3;
+  }
+
+  /* خيارات الإجابة */
+  .options-title {
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin: 16px 0 8px;
+  }
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 10px 0 14px;
+    width: 100%;
+  }
+  .opt-btn {
+    background: #ffffff;
+    border: 2.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 64px;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    transition: all 0.15s ease;
+  }
+  .opt-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #e0f2fe;
+    color: var(--primary);
+    font-weight: 900;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .opt-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+  .opt-content .shape-svg {
+    max-width: 185px;
+    width: 100%;
+    height: auto;
+  }
+  .opt-btn:hover { border-color: var(--primary); background: #f0f7ff; }
+  .opt-btn.selected {
+    border-color: var(--primary);
+    background: #dbeafe;
+    color: var(--primary-dark);
+    box-shadow: 0 0 0 3px rgba(21, 88, 166, 0.18);
+  }
+  .opt-btn.selected .opt-letter {
+    background: var(--primary);
+    color: #fff;
+  }
+  .opt-btn.correct {
+    border-color: var(--green);
+    background: #dcfce7;
+    color: #14532d;
+  }
+  .opt-btn.wrong {
+    border-color: var(--red);
+    background: #fee2e2;
+    color: #7f1d1d;
+  }
+
+  /* الأزرار */
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 800;
+    padding: 13px 22px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.1s ease, background 0.15s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-success { background: var(--green); color: #fff; }
+  .btn-success:hover { background: #1b5e20; }
+  .btn-warning { background: var(--gold); color: #1e293b; }
+  .btn-outline {
+    background: #fff;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    box-shadow: none;
+  }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-sm { padding: 8px 14px; font-size: 0.9rem; min-height: 38px; border-radius: 10px; }
+
+  /* التغذية الراجعة */
+  .feedback {
+    display: none;
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  .feedback.ok {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+    border: 2px solid #86efac;
+  }
+  .feedback.err {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+    border: 2px solid #fca5a5;
+  }
+
+  /* بطاقة القاعدة (ماذا تعلمنا؟) */
+  .rule-box {
+    background: var(--gold-bg);
+    border: 2px solid #fcd34d;
+    border-radius: 16px;
+    padding: 18px;
+    margin: 14px 0;
+    text-align: center;
+  }
+  .rule-text {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #78350f;
+    margin: 10px 0 14px;
+    line-height: 1.8;
+  }
+
+  /* نافذة منبثقة لعرض القاعدة */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 20px;
+    max-width: 520px;
+    width: 100%;
+    padding: 20px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+    text-align: center;
+  }
+
+  /* شاشة النتيجة النهائية */
+  .final-score {
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: var(--primary);
+    text-align: center;
+    margin: 10px 0;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .summary-item {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+    font-weight: 800;
+  }
+  .summary-item span { display: block; font-size: 1.6rem; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar" id="topbar" style="display:none;">
+    <div class="stats-row">
+      <span class="badge badge-score">النقاط: <span id="scoreText">٠</span> من ١٥</span>
+      <span class="badge badge-ok">✓ <span id="okText">٠</span></span>
+      <span class="badge badge-no">✗ <span id="noText">٠</span></span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" id="btnHomeGroups">المجموعات</button>
+      <button class="btn btn-danger btn-sm" id="btnEndGameTop">إنهاء اللعبة</button>
+    </div>
+    <div class="progress-wrap" aria-label="تقدم اللعبة">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </header>
+
+  <!-- ١. الشاشة الترحيبية -->
+  <section class="screen active" id="screenWelcome">
+    <div class="card hero">
+      <h1>تحدي أبطال الكسور العادية</h1>
+      <p class="subtitle">لعبة تفاعلية ممتعة في جمع وطرح الكسور – الصف الرابع الأساسي</p>
+
+      <!-- رسم ترحيبي دقيق للكسور -->
+      <svg class="hero-svg" viewBox="0 0 260 110" aria-hidden="true">
+        <g transform="translate(15, 10)">
+          <circle cx="45" cy="45" r="42" fill="#f1f5f9" stroke="#1e293b" stroke-width="2.5"/>
+          <path d="M45 45 L45 3 A42 42 0 0 1 87 45 Z" fill="#1e88e5" stroke="#1e293b" stroke-width="2"/>
+          <path d="M45 45 L87 45 A42 42 0 0 1 45 87 Z" fill="#1e88e5" stroke="#1e293b" stroke-width="2"/>
+          <path d="M45 45 L45 87 A42 42 0 0 1 3 45 Z" fill="#e53935" stroke="#1e293b" stroke-width="2"/>
+          <path d="M45 45 L3 45 A42 42 0 0 1 45 3 Z" fill="#f1f5f9" stroke="#1e293b" stroke-width="2"/>
+        </g>
+        <g transform="translate(155, 25)">
+          <rect x="0" y="0" width="90" height="60" rx="6" fill="#f1f5f9" stroke="#1e293b" stroke-width="2.5"/>
+          <rect x="0" y="0" width="22.5" height="60" fill="#2e7d32" stroke="#1e293b" stroke-width="2"/>
+          <rect x="22.5" y="0" width="22.5" height="60" fill="#2e7d32" stroke="#1e293b" stroke-width="2"/>
+          <rect x="45" y="0" width="22.5" height="60" fill="#2e7d32" stroke="#1e293b" stroke-width="2"/>
+          <rect x="67.5" y="0" width="22.5" height="60" fill="#f1f5f9" stroke="#1e293b" stroke-width="2"/>
+        </g>
+      </svg>
+
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background:#1e88e5"></span>الكسر الأول</span>
+        <span class="legend-item"><span class="dot" style="background:#e53935"></span>الكسر الثاني</span>
+        <span class="legend-item"><span class="dot" style="background:#2e7d32"></span>الناتج</span>
+        <span class="legend-item"><span class="dot" style="background:#ffe4e6; border:1px dashed #e11d48"></span>مُزال بالطرح</span>
+      </div>
+
+      <p style="font-weight:700; color:#334155; margin: 14px 0 20px;">
+        ٣ مجموعات تعليمية • ٥ أسئلة تفاعلية • ١٥ علامة
+      </p>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnStartChallenge" style="font-size:1.25rem; padding:16px 36px;">
+          ابدأ التحدي
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ٢. شاشة المجموعات -->
+  <section class="screen" id="screenGroups">
+    <div class="card">
+      <h2>اختر المجموعة التعليمية</h2>
+      <p class="subtitle">أكمل الأسئلة الخمسة لتحصل على ١٥ علامة وتصبح بطل الكسور</p>
+      <div class="groups-grid" id="groupsList"></div>
+      <div class="btn-row" style="margin-top:20px;">
+        <button class="btn btn-danger" id="btnEndFromGroups">إنهاء اللعبة وعرض النتيجة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ٣. شاشة السؤال -->
+  <section class="screen" id="screenQuestion">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <span class="badge" style="background:#e0f2fe; color:#0369a1;" id="qGroupLabel">المجموعة</span>
+        <span class="badge" style="background:#f1f5f9; color:#334155;" id="qNumLabel">السؤال ١ من ٥</span>
+      </div>
+
+      <h2 id="qTitle">عنوان السؤال</h2>
+      <div class="instruction" id="qInstruction">إرشادات الطالب</div>
+
+      <div class="equation" id="qEquation"></div>
+      <div class="shapes-area" id="qShapes"></div>
+      <div id="qOptionsWrap"></div>
+
+      <div class="feedback" id="qFeedback"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-success" id="btnCheck">تحقق من إجابتي</button>
+        <button class="btn btn-warning" id="btnRetry">إعادة المحاولة</button>
+        <button class="btn btn-outline" id="btnShowRule">عرض القاعدة</button>
+        <button class="btn btn-primary" id="btnNext" style="display:none;">السؤال التالي ⬅</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ٤. شاشة القاعدة بعد كل مجموعة -->
+  <section class="screen" id="screenRule">
+    <div class="card">
+      <h2>ماذا تعلمنا؟</h2>
+      <div class="rule-box">
+        <h3 id="ruleGroupTitle" style="color:#b45309;"></h3>
+        <div class="rule-text" id="ruleContent"></div>
+        <div class="shapes-area" id="ruleVisual" style="background:#fff; border-color:#fde68a;"></div>
+      </div>
+      <div style="text-align:center; font-size:1.15rem; font-weight:800; color:var(--primary); margin:12px 0;">
+        مجموع علاماتك حتى الآن: <span id="ruleScoreText">٠</span> من ١٥
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnBackGroupsFromRule">العودة إلى المجموعات</button>
+        <button class="btn btn-success" id="btnNextGroupFromRule">المجموعة التالية ⬅</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ٥. شاشة النتيجة النهائية -->
+  <section class="screen" id="screenResult">
+    <div class="card" style="text-align:center;">
+      <h2>النتيجة النهائية</h2>
+      <div class="final-score"><span id="finalScore">٠</span> / ١٥</div>
+      <p id="finalMsg" style="font-size:1.3rem; font-weight:800; color:var(--green); margin:8px 0 16px;"></p>
+
+      <div class="summary-grid">
+        <div class="summary-item" style="background:#f0fdf4; border-color:#bbf7d0; color:#166534;">
+          إجابات صحيحة
+          <span id="finalOk">٠</span>
+        </div>
+        <div class="summary-item" style="background:#fef2f2; border-color:#fecaca; color:#991b1b;">
+          محاولات غير صحيحة
+          <span id="finalNo">٠</span>
+        </div>
+        <div class="summary-item" style="background:#eff6ff; border-color:#bfdbfe; color:#1e40af;">
+          أسئلة مُجابة
+          <span id="finalDone">٠</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnPlayAgain" style="font-size:1.15rem;">العب من جديد 🔄</button>
+        <button class="btn btn-outline" id="btnBackGroupsFinal">العودة إلى المجموعات</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- نافذة عرض القاعدة أثناء السؤال -->
+<div class="modal-backdrop" id="ruleModal">
+  <div class="modal">
+    <h2 style="color:#b45309;">تذكّر القاعدة</h2>
+    <div class="rule-box" style="margin:12px 0;">
+      <div class="rule-text" id="modalRuleText"></div>
+    </div>
+    <button class="btn btn-primary" id="btnCloseModal">حسنًا، فهمت</button>
+  </div>
+</div>
+
+<script>
+// ==================== أدوات الأرقام والكسور ====================
+const AR_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function toAr(n) {
+  return String(n).replace(/[0-9]/g, d => AR_DIGITS[Number(d)]);
+}
+
+function fracHTML(num, den, colorClass = '', sizeClass = '') {
+  return `<span class="frac ${colorClass} ${sizeClass}"><span class="num">${toAr(num)}</span><span class="den">${toAr(den)}</span></span>`;
+}
+
+// ==================== رسم الأشكال الدقيقة بـ SVG ====================
+function createCircleSVG(den, states, interactive, onToggle) {
+  const size = 136;
+  const cx = 68, cy = 68, r = 60;
+  let paths = '';
+  for (let i = 0; i < den; i++) {
+    const startAngle = (i * 2 * Math.PI) / den - Math.PI / 2;
+    const endAngle = ((i + 1) * 2 * Math.PI) / den - Math.PI / 2;
+    const x1 = cx + r * Math.cos(startAngle);
+    const y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(endAngle);
+    const y2 = cy + r * Math.sin(endAngle);
+    const largeArc = (endAngle - startAngle) > Math.PI ? 1 : 0;
+    const d = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+    const st = states[i] || { fill: '#f1f5f9', cls: '' };
+    paths += `<path class="part ${interactive ? '' : 'readonly'} ${st.cls || ''}" data-idx="${i}" d="${d}" fill="${st.fill}"></path>`;
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+  svg.setAttribute('width', '136');
+  svg.setAttribute('height', '136');
+  svg.classList.add('shape-svg');
+  svg.innerHTML = paths + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1e293b" stroke-width="2.5"></circle>`;
+  if (interactive && onToggle) {
+    svg.querySelectorAll('.part').forEach(el => {
+      el.addEventListener('click', () => onToggle(Number(el.dataset.idx)));
+    });
+  }
+  return svg;
+}
+
+function createRectSVG(den, states, orientation, interactive, onToggle) {
+  // orientation: 'h' (أفقي) | 'v' (رأسي) | 'bar' (شريط)
+  const w = orientation === 'v' ? 68 : (orientation === 'bar' ? 220 : 176);
+  const h = orientation === 'v' ? 176 : (orientation === 'bar' ? 42 : 64);
+  let rects = '';
+  for (let i = 0; i < den; i++) {
+    const x = orientation === 'v' ? 0 : (i * w) / den;
+    const y = orientation === 'v' ? (i * h) / den : 0;
+    const rw = orientation === 'v' ? w : w / den;
+    const rh = orientation === 'v' ? h / den : h;
+    const st = states[i] || { fill: '#f1f5f9', cls: '' };
+    rects += `<rect class="part ${interactive ? '' : 'readonly'} ${st.cls || ''}" data-idx="${i}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${rw.toFixed(2)}" height="${rh.toFixed(2)}" fill="${st.fill}"></rect>`;
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('width', String(w));
+  svg.setAttribute('height', String(h));
+  svg.classList.add('shape-svg');
+  svg.innerHTML = rects + `<rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="#1e293b" stroke-width="2.5"></rect>`;
+  if (interactive && onToggle) {
+    svg.querySelectorAll('.part').forEach(el => {
+      el.addEventListener('click', () => onToggle(Number(el.dataset.idx)));
+    });
+  }
+  return svg;
+}
+
+// ==================== بيانات المجموعات والقواعد ====================
+const GROUPS = [
+  {
+    id: 0,
+    title: 'جمع الكسور المتجانسة',
+    desc: 'جمع كسرين متجانسين، وجمع ثلاثة كسور متجانسة.',
+    qIndices: [0, 1],
+    rule: 'نجمع البسطين ونُبقي المقام كما هو.',
+    ruleVisualHTML: () => `
+      <div class="shape-box">${fracHTML(1,4,'blue')}</div>
+      <span class="op">+</span>
+      <div class="shape-box">${fracHTML(2,4,'red')}</div>
+      <span class="op">=</span>
+      <div class="shape-box">${fracHTML(3,4,'green')}</div>`
+  },
+  {
+    id: 1,
+    title: 'طرح الكسور المتجانسة',
+    desc: 'طرح كسرين متجانسين بالدائرة والمستطيل.',
+    qIndices: [2, 3],
+    rule: 'نطرح البسطين ونُبقي المقام كما هو.',
+    ruleVisualHTML: () => `
+      <div class="shape-box">${fracHTML(5,6,'blue')}</div>
+      <span class="op">−</span>
+      <div class="shape-box">${fracHTML(2,6,'red')}</div>
+      <span class="op">=</span>
+      <div class="shape-box">${fracHTML(3,6,'green')}</div>`
+  },
+  {
+    id: 2,
+    title: 'طرح كسر من الواحد الصحيح',
+    desc: 'طرح كسر من ١ صحيح باستخدام الدائرة والمستطيل.',
+    qIndices: [4],
+    rule: 'نحوّل الواحد الصحيح إلى كسر له مقام الكسر المطروح، ثم نطرح البسطين.',
+    ruleVisualHTML: () => `
+      <div class="shape-box"><span class="whole-num">١</span> = ${fracHTML(4,4,'blue','sm')}</div>
+      <span class="op">−</span>
+      <div class="shape-box">${fracHTML(1,4,'red')}</div>
+      <span class="op">=</span>
+      <div class="shape-box">${fracHTML(3,4,'green')}</div>`
+  }
+];
+
+// ==================== حالة اللعبة ====================
+const state = {
+  score: 0,
+  correctCount: 0,
+  wrongCount: 0,
+  answered: Array(5).fill(false),
+  correctFlags: Array(5).fill(false),
+  currentGroupId: 0,
+  currentQIndex: 0,
+  selectedOpt: null,
+  // حالات الأشكال التفاعلية لكل سؤال
+  s1: [], s2: [], s3: []
+};
+
+// ==================== تعريف الأسئلة الخمسة ====================
+const QUESTIONS = [
+  // س١: جمع كسرين متجانسين بالدائرة (١/٤ + ٢/٤ = ٣/٤)
+  {
+    group: 0,
+    title: 'اجمع الكسرين بتلوين الدائرتين',
+    instruction: 'انقر على الأجزاء لتلوين الكسر الأول بالأزرق والثاني بالأحمر، ثم اضغط على (تحقق من إجابتي).',
+    type: 'add2',
+    den: 4, n1: 1, n2: 2, shape: 'circle',
+    equation: () => `${fracHTML(1,4,'blue')} <span class="op">+</span> ${fracHTML(2,4,'red')} <span class="op">=</span> ${fracHTML(3,4,'green')}`
+  },
+
+  // س٢: جمع ثلاثة كسور متجانسة بالمستطيلات (١/٦ + ٢/٦ + ٣/٦ = ٦/٦ = ١)
+  {
+    group: 0,
+    title: 'اجمع ثلاثة كسور متجانسة',
+    instruction: 'لوّن الأجزاء في المستطيلات الثلاثة، ثم اختر الإجابة الصحيحة واضغط (تحقق من إجابتي).',
+    type: 'add3_mcq',
+    den: 6, n1: 1, n2: 2, n3: 3, shape: 'rectH',
+    equation: () => `${fracHTML(1,6,'blue')} <span class="op">+</span> ${fracHTML(2,6,'red')} <span class="op">+</span> ${fracHTML(3,6,'purple')} <span class="op">=</span> <span class="q-mark">؟</span>`,
+    options: [
+      { label: () => `${fracHTML(5,6,'green','sm')}`, ok: false },
+      { label: () => `${fracHTML(6,6,'green','sm')} = ١`, ok: true },
+      { label: () => `${fracHTML(4,6,'green','sm')}`, ok: false },
+      { label: () => `${fracHTML(6,18,'green','sm')}`, ok: false }
+    ]
+  },
+
+  // س٣: طرح كسرين متجانسين بالدائرة (٥/٦ - ٢/٦ = ٣/٦)
+  {
+    group: 1,
+    title: 'اطرح الكسر الثاني من الدائرة',
+    instruction: 'انقر على الأجزاء التي تريد طرحها لإزالة التلوين عنها، ثم اختر الإجابة الصحيحة واضغط (تحقق من إجابتي).',
+    type: 'sub_interactive',
+    den: 6, start: 5, remove: 2, shape: 'circle',
+    equation: () => `${fracHTML(5,6,'blue')} <span class="op">−</span> ${fracHTML(2,6,'red')} <span class="op">=</span> <span class="q-mark">؟</span>`,
+    options: [
+      { label: () => `${fracHTML(3,6,'green','sm')}`, ok: true },
+      { label: () => `${fracHTML(2,6,'green','sm')}`, ok: false },
+      { label: () => `${fracHTML(4,6,'green','sm')}`, ok: false },
+      { label: () => `${fracHTML(7,6,'green','sm')}`, ok: false }
+    ]
+  },
+
+  // س٤: طرح كسرين متجانسين بالمستطيل (٧/٨ - ٣/٨ = ٤/٨)
+  {
+    group: 1,
+    title: 'اطرح الكسر الثاني من الشريط',
+    instruction: 'انقر على ٣ أجزاء لطرحها من الشريط المظلل، ثم اختر الإجابة الصحيحة.',
+    type: 'sub_interactive',
+    den: 8, start: 7, remove: 3, shape: 'bar',
+    equation: () => `${fracHTML(7,8,'blue')} <span class="op">−</span> ${fracHTML(3,8,'red')} <span class="op">=</span> <span class="q-mark">؟</span>`,
+    options: [
+      { label: () => `${fracHTML(3,8,'green','sm')}`, ok: false },
+      { label: () => `${fracHTML(4,8,'green','sm')}`, ok: true },
+      { label: () => `${fracHTML(5,8,'green','sm')}`, ok: false },
+      { label: () => `${fracHTML(6,8,'green','sm')}`, ok: false }
+    ]
+  },
+
+  // س٥: طرح كسر من واحد صحيح بالدائرة (١ - ٣/٨ = ٥/٨)
+  {
+    group: 2,
+    title: 'اطرح من الواحد الصحيح (دائرة)',
+    instruction: 'الشكل يمثل واحدًا صحيحًا. انقر على ٣ أجزاء لإزالتها، ثم اختر الإجابة الصحيحة.',
+    type: 'sub_interactive',
+    den: 8, start: 8, remove: 3, shape: 'circle',
+    equation: () => `<span class="whole-num">١</span> <span class="op">−</span> ${fracHTML(3,8,'red')} <span class="op">=</span> <span class="q-mark">؟</span>`,
+    options: [
+      { label: () => `${fracHTML(5,8,'green','sm')}`, ok: true },
+      { label: () => `${fracHTML(3,8,'green','sm')}`, ok: false },
+      { label: () => `${fracHTML(6,8,'green','sm')}`, ok: false },
+      { label: () => `${fracHTML(4,8,'green','sm')}`, ok: false }
+    ]
+  }
+];
+
+// ==================== إدارة الشاشات ====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('topbar').style.display = (id === 'screenWelcome') ? 'none' : 'flex';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateTopbar() {
+  document.getElementById('scoreText').textContent = toAr(state.score);
+  document.getElementById('okText').textContent = toAr(state.correctCount);
+  document.getElementById('noText').textContent = toAr(state.wrongCount);
+  const doneCount = state.answered.filter(Boolean).length;
+  document.getElementById('progressBar').style.width = `${(doneCount / QUESTIONS.length) * 100}%`;
+}
+
+function renderGroups() {
+  const wrap = document.getElementById('groupsList');
+  wrap.innerHTML = '';
+  GROUPS.forEach((g, idx) => {
+    const isDone = g.qIndices.every(qi => state.answered[qi]);
+    const card = document.createElement('div');
+    card.className = `group-card ${isDone ? 'done' : ''}`;
+    card.innerHTML = `
+      <div>
+        <div class="group-header">
+          <span class="group-num">المجموعة ${toAr(idx + 1)}</span>
+          <span>${isDone ? '✅ مكتملة' : `${toAr(g.qIndices.length)} ${g.qIndices.length === 1 ? 'سؤال' : 'أسئلة'}`}</span>
+        </div>
+        <div class="group-title" style="margin-top:8px;">${g.title}</div>
+        <div class="group-desc">${g.desc}</div>
+      </div>
+      <button class="btn ${isDone ? 'btn-success' : 'btn-primary'}" style="width:100%;">
+        ${isDone ? 'مراجعة المجموعة' : 'ابدأ المجموعة'}
+      </button>
+    `;
+    card.querySelector('button').addEventListener('click', () => startGroup(idx));
+    wrap.appendChild(card);
+  });
+  showScreen('screenGroups');
+  updateTopbar();
+}
+
+function startGroup(groupId) {
+  state.currentGroupId = groupId;
+  const g = GROUPS[groupId];
+  const firstUnanswered = g.qIndices.find(qi => !state.answered[qi]);
+  state.currentQIndex = firstUnanswered !== undefined ? firstUnanswered : g.qIndices[0];
+  renderQuestion();
+}
+
+// ==================== عرض السؤال ====================
+function renderQuestion() {
+  const q = QUESTIONS[state.currentQIndex];
+  const g = GROUPS[q.group];
+  state.selectedOpt = null;
+  state.s1 = []; state.s2 = []; state.s3 = [];
+
+  document.getElementById('qGroupLabel').textContent = `المجموعة ${toAr(q.group + 1)}: ${g.title}`;
+  document.getElementById('qNumLabel').textContent = `السؤال ${toAr(state.currentQIndex + 1)} من ${toAr(QUESTIONS.length)}`;
+  document.getElementById('qTitle').textContent = q.title;
+  document.getElementById('qInstruction').textContent = q.instruction;
+  document.getElementById('qEquation').innerHTML = q.equation();
+  document.getElementById('qFeedback').className = 'feedback';
+  document.getElementById('qFeedback').textContent = '';
+  document.getElementById('btnNext').style.display = 'none';
+  document.getElementById('btnCheck').disabled = false;
+  document.getElementById('btnRetry').disabled = false;
+
+  const shapesArea = document.getElementById('qShapes');
+  shapesArea.innerHTML = '';
+
+  if (q.type === 'mcq') {
+    if (q.renderVisual) {
+      q.renderVisual(shapesArea);
+    } else {
+      shapesArea.style.display = 'none';
+    }
+  } else {
+    shapesArea.style.display = 'flex';
+  }
+
+  if (q.type === 'add2') {
+    shapesArea.style.display = 'flex';
+    state.s1 = Array(q.den).fill(false);
+    state.s2 = Array(q.den).fill(false);
+    renderAddInteractive(shapesArea, q);
+  } else if (q.type === 'add3_mcq') {
+    shapesArea.style.display = 'flex';
+    state.s1 = Array(q.den).fill(false);
+    state.s2 = Array(q.den).fill(false);
+    state.s3 = Array(q.den).fill(false);
+    renderAddInteractive(shapesArea, q);
+  } else if (q.type === 'sub_interactive') {
+    shapesArea.style.display = 'flex';
+    state.s1 = Array(q.den).fill(false);
+    renderSubInteractive(shapesArea, q);
+  }
+
+  // عرض الخيارات إن وجدت (مرتبة رأسيًا مع حروف أ، ب، ج، د)
+  const optWrap = document.getElementById('qOptionsWrap');
+  optWrap.innerHTML = '';
+  if (q.options) {
+    const optTitle = document.createElement('div');
+    optTitle.className = 'options-title';
+    optTitle.textContent = 'اختر الإجابة الصحيحة';
+    optWrap.appendChild(optTitle);
+
+    const grid = document.createElement('div');
+    grid.className = 'options-grid';
+    const letters = ['أ', 'ب', 'ج', 'د'];
+    q.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.innerHTML = `<span class="opt-letter">${letters[idx] || toAr(idx + 1)}</span><div class="opt-content">${opt.label()}</div>`;
+      btn.addEventListener('click', () => {
+        grid.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.selectedOpt = idx;
+      });
+      grid.appendChild(btn);
+    });
+    optWrap.appendChild(grid);
+  }
+
+  if (q.type === 'mcq' && q.renderVisual) shapesArea.style.display = 'flex';
+
+  if (state.answered[state.currentQIndex]) {
+    document.getElementById('qFeedback').className = 'feedback ok';
+    document.getElementById('qFeedback').textContent = 'سبق أن أجبت عن هذا السؤال إجابة صحيحة، واحتُسبت علاماته. يمكنك المتابعة.';
+    document.getElementById('btnCheck').disabled = true;
+    document.getElementById('btnRetry').disabled = true;
+    document.getElementById('btnNext').style.display = 'inline-flex';
+    optWrap.querySelectorAll('button').forEach(b => b.disabled = true);
+    shapesArea.querySelectorAll('svg').forEach(svg => svg.style.pointerEvents = 'none');
+  }
+
+  showScreen('screenQuestion');
+  updateTopbar();
+}
+
+function renderAddInteractive(container, q) {
+  container.innerHTML = '';
+  const items = [
+    { arr: state.s1, color: '#1e88e5', title: 'الكسر الأول', target: q.n1 },
+    { arr: state.s2, color: '#e53935', title: 'الكسر الثاني', target: q.n2 }
+  ];
+  if (q.type === 'add3_mcq') {
+    items.push({ arr: state.s3, color: '#8e24aa', title: 'الكسر الثالث', target: q.n3 });
+  }
+
+  items.forEach((item, groupIdx) => {
+    if (groupIdx > 0) {
+      const op = document.createElement('span');
+      op.className = 'op'; op.textContent = '+';
+      container.appendChild(op);
+    }
+    const box = document.createElement('div');
+    box.className = 'shape-box';
+    const states = item.arr.map(v => ({ fill: v ? item.color : '#f1f5f9' }));
+    const onToggle = (i) => {
+      item.arr[i] = !item.arr[i];
+      renderAddInteractive(container, q);
+    };
+    const svg = q.shape === 'circle'
+      ? createCircleSVG(q.den, states, true, onToggle)
+      : createRectSVG(q.den, states, q.shape === 'rectV' ? 'v' : (q.shape === 'bar' ? 'bar' : 'h'), true, onToggle);
+
+    const count = item.arr.filter(Boolean).length;
+    box.innerHTML = `<div class="shape-title">${item.title}</div>`;
+    box.appendChild(svg);
+    const cnt = document.createElement('div');
+    cnt.className = 'shape-counter';
+    cnt.textContent = `اخترت: ${toAr(count)} من ${toAr(q.den)}`;
+    box.appendChild(cnt);
+    container.appendChild(box);
+  });
+
+  if (q.type === 'add2') {
+    const eq = document.createElement('span');
+    eq.className = 'op'; eq.textContent = '=';
+    container.appendChild(eq);
+
+    const total = state.s1.filter(Boolean).length + state.s2.filter(Boolean).length;
+    const resBox = document.createElement('div');
+    resBox.className = 'shape-box';
+    const resStates = Array.from({length: q.den}, (_, i) => ({ fill: i < total ? '#2e7d32' : '#f1f5f9' }));
+    resBox.innerHTML = `<div class="shape-title">الناتج</div>`;
+    resBox.appendChild(createCircleSVG(q.den, resStates, false));
+    const rc = document.createElement('div');
+    rc.className = 'shape-counter';
+    rc.textContent = `المجموع: ${toAr(total)} من ${toAr(q.den)}`;
+    resBox.appendChild(rc);
+    container.appendChild(resBox);
+  }
+}
+
+function renderSubInteractive(container, q) {
+  container.innerHTML = '';
+  const box = document.createElement('div');
+  box.className = 'shape-box';
+  const states = Array.from({length: q.den}, (_, i) => {
+    if (i >= q.start) return { fill: '#f1f5f9' }; // غير مظلل أصلًا
+    if (state.s1[i]) return { fill: '#ffe4e6', cls: 'removed' }; // تمت إزالته
+    return { fill: '#1e88e5' }; // متبقٍ
+  });
+
+  const onToggle = (i) => {
+    if (i >= q.start) return;
+    state.s1[i] = !state.s1[i];
+    renderSubInteractive(container, q);
+  };
+
+  const svg = q.shape === 'circle'
+    ? createCircleSVG(q.den, states, true, onToggle)
+    : createRectSVG(q.den, states, q.shape === 'rectV' ? 'v' : (q.shape === 'bar' ? 'bar' : 'h'), true, onToggle);
+
+  const removedCount = state.s1.filter(Boolean).length;
+  const leftCount = q.start - removedCount;
+
+  box.innerHTML = `<div class="shape-title">انقر على الأجزاء الزرقاء لطرحها</div>`;
+  box.appendChild(svg);
+  const cnt = document.createElement('div');
+  cnt.className = 'shape-counter';
+  cnt.textContent = `طرحت: ${toAr(removedCount)} • المتبقي: ${toAr(leftCount)}`;
+  box.appendChild(cnt);
+  container.appendChild(box);
+}
+
+// ==================== التحقق من الإجابة ====================
+function checkAnswer() {
+  const qi = state.currentQIndex;
+  const q = QUESTIONS[qi];
+  const fb = document.getElementById('qFeedback');
+  let ok = false;
+  let customErr = '';
+
+  // السؤال الصحيح يُحتسب مرة واحدة فقط، حتى عند العودة إليه من المجموعات.
+  if (state.answered[qi]) return;
+
+  if (q.type === 'mcq') {
+    if (state.selectedOpt === null) {
+      fb.className = 'feedback err';
+      fb.textContent = 'اختر إجابة أولًا قبل الضغط على زر التحقق.';
+      return;
+    }
+    ok = q.options[state.selectedOpt].ok;
+  } else if (q.type === 'add2') {
+    const c1 = state.s1.filter(Boolean).length;
+    const c2 = state.s2.filter(Boolean).length;
+    ok = (c1 === q.n1 && c2 === q.n2);
+    if (!ok) customErr = 'تأكد من عدد الأجزاء الملونة في كل دائرة، ثم حاول مرة أخرى.';
+  } else if (q.type === 'add3_mcq') {
+    const c1 = state.s1.filter(Boolean).length;
+    const c2 = state.s2.filter(Boolean).length;
+    const c3 = state.s3.filter(Boolean).length;
+    if (c1 !== q.n1 || c2 !== q.n2 || c3 !== q.n3) {
+      fb.className = 'feedback err';
+      fb.textContent = 'لوّن الأجزاء المطلوبة في المستطيلات الثلاثة أولًا، ثم تحقق من إجابتك.';
+      return;
+    }
+    if (state.selectedOpt === null) {
+      fb.className = 'feedback err';
+      fb.textContent = 'أحسنت في التلوين! الآن اختر الناتج الصحيح من الخيارات.';
+      return;
+    }
+    ok = q.options[state.selectedOpt].ok;
+  } else if (q.type === 'sub_interactive') {
+    const rem = state.s1.filter(Boolean).length;
+    if (rem !== q.remove) {
+      fb.className = 'feedback err';
+      fb.textContent = 'انقر على العدد المطلوب من الأجزاء لطرحها من الشكل أولًا.';
+      return;
+    }
+    if (state.selectedOpt === null) {
+      fb.className = 'feedback err';
+      fb.textContent = 'ممتاز! الآن اختر الكسر المتبقي من الخيارات.';
+      return;
+    }
+    ok = q.options[state.selectedOpt].ok;
+  }
+
+  if (ok) {
+    state.answered[qi] = true;
+    state.correctFlags[qi] = true;
+    state.correctCount++;
+    state.score += 3;
+    fb.className = 'feedback ok';
+    fb.textContent = 'أحسنت، إجابة صحيحة. حصلت على ٣ علامات.';
+    document.getElementById('btnCheck').disabled = true;
+    document.getElementById('btnRetry').disabled = true;
+    document.getElementById('btnNext').style.display = 'inline-flex';
+    document.getElementById('qOptionsWrap').querySelectorAll('button').forEach(b => b.disabled = true);
+    document.getElementById('qShapes').querySelectorAll('svg').forEach(svg => svg.style.pointerEvents = 'none');
+  } else {
+    // الإجابة الخاطئة لا تُغلق السؤال؛ يستطيع الطالب إعادة المحاولة.
+    state.wrongCount++;
+    fb.className = 'feedback err';
+    fb.textContent = customErr || 'ليست هذه الإجابة الصحيحة. حاول مرة أخرى وتأمل الرسم جيدًا.';
+    document.getElementById('btnNext').style.display = 'none';
+  }
+  updateTopbar();
+}
+
+function goNext() {
+  if (!state.answered[state.currentQIndex]) return;
+  const g = GROUPS[state.currentGroupId];
+  const posInGroup = g.qIndices.indexOf(state.currentQIndex);
+  if (posInGroup < g.qIndices.length - 1) {
+    state.currentQIndex = g.qIndices[posInGroup + 1];
+    renderQuestion();
+  } else {
+    // نهاية المجموعة -> عرض القاعدة التعليمية
+    document.getElementById('ruleGroupTitle').textContent = g.title;
+    document.getElementById('ruleContent').textContent = g.rule;
+    document.getElementById('ruleVisual').innerHTML = g.ruleVisualHTML();
+    document.getElementById('ruleScoreText').textContent = toAr(state.score);
+    const nextBtn = document.getElementById('btnNextGroupFromRule');
+    nextBtn.textContent = state.currentGroupId < GROUPS.length - 1 ? 'المجموعة التالية ⬅' : 'عرض النتيجة النهائية 🏆';
+    showScreen('screenRule');
+  }
+}
+
+function showResult() {
+  const doneCount = state.answered.filter(Boolean).length;
+  document.getElementById('finalScore').textContent = toAr(state.score);
+  document.getElementById('finalOk').textContent = toAr(state.correctCount);
+  document.getElementById('finalNo').textContent = toAr(state.wrongCount);
+  document.getElementById('finalDone').textContent = toAr(doneCount);
+
+  let msg = '';
+  if (state.score >= 12) msg = 'ممتاز يا بطل الكسور! أداء رائع ومتميز.';
+  else if (state.score >= 9) msg = 'رائع جدًا! لديك فهم قوي للكسور.';
+  else if (state.score >= 6) msg = 'جيد جدًا! واصل التدريب لتصل إلى القمة.';
+  else msg = 'محاولة جميلة! راجع القواعد والعب مرة أخرى.';
+  document.getElementById('finalMsg').textContent = msg;
+  showScreen('screenResult');
+}
+
+function resetGame() {
+  state.score = 0;
+  state.correctCount = 0;
+  state.wrongCount = 0;
+  state.answered = Array(QUESTIONS.length).fill(false);
+  state.correctFlags = Array(QUESTIONS.length).fill(false);
+  state.currentGroupId = 0;
+  state.currentQIndex = 0;
+  renderGroups();
+}
+
+// ==================== ربط الأزرار ====================
+document.getElementById('btnStartChallenge').addEventListener('click', () => renderGroups());
+document.getElementById('btnHomeGroups').addEventListener('click', () => renderGroups());
+document.getElementById('btnEndGameTop').addEventListener('click', () => showResult());
+document.getElementById('btnEndFromGroups').addEventListener('click', () => showResult());
+document.getElementById('btnCheck').addEventListener('click', checkAnswer);
+document.getElementById('btnRetry').addEventListener('click', () => { if (!state.answered[state.currentQIndex]) renderQuestion(); });
+document.getElementById('btnNext').addEventListener('click', goNext);
+
+document.getElementById('btnShowRule').addEventListener('click', () => {
+  const g = GROUPS[QUESTIONS[state.currentQIndex].group];
+  document.getElementById('modalRuleText').textContent = g.rule;
+  document.getElementById('ruleModal').classList.add('open');
+});
+document.getElementById('btnCloseModal').addEventListener('click', () => {
+  document.getElementById('ruleModal').classList.remove('open');
+});
+
+document.getElementById('btnBackGroupsFromRule').addEventListener('click', () => renderGroups());
+document.getElementById('btnNextGroupFromRule').addEventListener('click', () => {
+  if (state.currentGroupId < GROUPS.length - 1) startGroup(state.currentGroupId + 1);
+  else showResult();
+});
+
+document.getElementById('btnPlayAgain').addEventListener('click', resetGame);
+document.getElementById('btnBackGroupsFinal').addEventListener('click', () => renderGroups());
+</script>
+</body>
+</html>
